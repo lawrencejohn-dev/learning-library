@@ -1,0 +1,77 @@
+All I want you to do in this prompt is this that are related to maybe my github username or a particular issue just remove the previous issue and put these two issues because it is this two issues I want to solve now don't change any other thing in the prompt I still want it exactly how it is just replace the issues because I have fixed the issue currently in the prompt now so I want you to replace them with these two I want to fix them now
+
+..................................................................................................................................................................................................
+
+
+Can you tell me exactly what is here in a simpler way or form so I will understand it because I don't get what he said I should do here just write it in the prompt I want to give an AI this prompt to get this done just for it to do all the requirements that is asked for here but not to commit, push and open a PR it should just do all the reuirements and verify them and give me feedback how do I tell the AI to do all the things in this prompt:
+and also what is here before it start the prompt at all I have cloned it am in the AI so I haven't done this yet:
+[6:52 PM, 12/16/2026] Ty SC: When you click on the Fork button, it navigates you to the page where you will create the Fork Click on Create Fork button\
+[6:53 PM, 12/16/2026] Ty SC: Then you now have a copy of  the repository where you can now clone from your Command line or Power shell Terminal or VSCode Terminal\
+[6:54 PM, 12/16/2026] Ty SC: After cloning it, you create a branch using this command\
+\
+git checkout -b [name of branch]\
+[6:55 PM, 12/16/2026] Ty SC: You will insert the name of the branch which you might be given a sample of branch name from the description of the Issue you are working on.\
+[6:56 PM, 12/16/2026] Ty SC: After creating a new branch, then you can begin working on the issue.\
+[6:57 PM, 12/16/2026] Ty SC: When you are don, you bush to that branch and the open a PR (Pull Request) and make sure you remember to include the issue number such as
+
+
+..................................................................................................................................................................................................
+
+
+These are the four Issues I want you to check for me only if all four issues are resolved check the folder for me, tell me exactly what are solved among the requirements and what are not solved and if everything is solved already:
+
+
+OPTIONAL VS CODE IF THE FIRST DIDN'T WORK:
+I just want you to check for me if all issues are solved and how they are solved, just let me know if they are all completly solved according to these requirements:
+
+..................................................................................................................................................................................................
+
+
+They are fully resolved already, now I want you to write me a prompt to give vs code to commit, push, also make sure the pull request description must include: Closes #[issue_id] and just do the remaining things so this can be completed according to this requirements but not close the issue:
+
+
+..................................................................................................................................................................................................
+
+
+Now write me a short message to Ty that I have done all and push and open pr just what he needs to know and that from the first one I did I have not received any point in my drip wave :
+
+
+..................................................................................................................................................................................................
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                        PROMPTS FOR APPLYING!!!
+
+..................................................................................................................................................................................................
+
+
+Hi Maintainer, I’d love to tackle this issue. Building clean, reliable web features on purposeful codebases is right up my alley, and I enjoy working alongside active maintainers. As this issue is opened, please assign it to me. I’ll dig into the codebase, keep you posted on progress, and aim for a smooth, thorough PR.
+Appreciate your time and consideration
+
+
+..................................................................................................................................................................................................
+
+
+
+Greetings Boss-man, I’m reaching out to express my interest in working on this issue. Open-source development is an opportunity I value because it encourages learning, teamwork, and building software that benefits others. I bring skills in web technologies and blockchain, along with a willingness to learn project-specific conventions and deliver quality work. I’d be grateful for your consideration. Thank you!
+
+
+

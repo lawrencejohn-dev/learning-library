@@ -1,0 +1,500 @@
+# #574 test(test-utils): add deterministic failure-injection fixtures for SEP-41 and cross-contract calls
+## Description
+Contract suites test successful token settlement and selected failures, but there is no shared failure-injection fixture for transfer rejection, target revert, malformed return, and authorization mismatch.
+
+## Scope
+
+- Add test-only token and mock-target fixtures with configurable failure points.
+- Support failure before transfer, after nested authorization, during the first or later batch step, and on result decoding.
+- Expose deterministic failure schedules and trace output.
+- Adopt the fixtures in escrow, royalties, subscriptions, multi-sig, and DAO tests.
+- Assert state, balances, and events remain unchanged when the contract promises atomicity.
+
+## Non-goals
+
+- No production mock code.
+- No Soroban host fuzzing.
+- No change to token semantics.
+
+## What "done" looks like
+
+- A failure can be injected at every documented external-call boundary.
+- Repeated seeds reproduce the same failure trace.
+- At least five settlement suites use the fixture.
+- Rollback assertions cover single and batch paths.
+- Test-utils remains excluded from deployable WASM.
+
+## Verification
+
+```
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --all-targets --locked
+```
+# #579 feat(cli): add contributor preflight report for setup and branch context
+## Description
+Create a contributor preflight report that checks the repository's expected base branch, required local tools, and WASM target in one command. This should turn setup failures into a small, actionable report instead of scattered manual checks.
+
+## Scope
+Extend the existing CLI doctor command and update the contributor guide. Keep the report offline and read-only.
+
+## Acceptance criteria
+
+- The report identifies `develop` as the expected PR base branch.
+- It reports Stellar CLI, Cargo, and `wasm32v1-none` status.
+- It returns a non-zero exit code when a required check fails.
+- Unit tests cover an all-pass and a missing-tool/target result.
+- Documentation shows one copy-pasteable invocation.
+
+## Verification
+Run the CLI doctor tests and the documented command without network credentials.
+
+# #586 test(sdk): verify indexer filtering and pagination boundaries
+## Description
+Add a complete offline filter-and-pagination test fixture for the SDK indexer so consumers can safely resume event queries at ledger boundaries.
+
+## Scope
+Use the existing indexer implementation and test conventions under `packages/typescript-sdk`. Keep this offline and deterministic; do not add a remote indexer dependency.
+
+## Acceptance criteria
+
+- Inclusive lower and upper ledger boundaries are tested.
+- All supported field filters are tested together and independently.
+- Pagination/resume behavior does not duplicate or skip fixture records.
+- An omitted filter does not exclude matching records.
+
+## Verification
+
+```
+cd packages/typescript-sdk
+npm test
+```
+# #592 test(subscription): add arrears settlement reconciliation scenarios
+## Description
+Subscription payment tests cover important state transitions, but they do not provide a focused reconciliation matrix for arrears settlement. A regression in due amounts, balances, or payment timestamps could therefore pass while producing inconsistent accounting.
+
+## Scope
+
+- `crates/subscription-payments/src/tests.rs`
+- `crates/subscription-payments/src/metering.rs`
+- Focused subscription fixtures
+Add deterministic arrears-settlement reconciliation scenarios.
+
+Out of scope: new pricing models, persistent-storage migration, and real-token integration.
+
+## Acceptance criteria
+
+- Exact arrears settlement updates all related accounting fields consistently.
+- Partial settlement preserves the remaining due amount correctly.
+- Repeated settlement cannot double-count a payment.
+- Invalid or insufficient settlement returns the documented error without partial state mutation.
+- The test matrix is deterministic and documents the expected accounting invariant.
+
+## Implementation notes
+Use the existing test environment and token mocks. Keep the scenarios focused on reconciliation after metering; do not duplicate the state-transition cases from issue #366.
+
+## Verification
+
+```
+cargo test -p soroban-forge-subscription-payments --all-targets --locked
+cargo clippy -p soroban-forge-subscription-payments --all-targets --locked -- -D warnings
+```
+Use the 4 GitHub issues provided below as the sources of truth for the work:
+https://github.com/Meet-hybrid/soroban-forge/issues/574
+https://github.com/Meet-hybrid/soroban-forge/issues/579
+https://github.com/Meet-hybrid/soroban-forge/issues/586
+https://github.com/Meet-hybrid/soroban-forge/issues/592
+
+All issues are from the same upstream repository.
+
+Use the pull request below as the template and structural reference for the final PR:
+
+https://github.com/Nanle-code/stellar-dev-dashboard/pull/659
+
+## Issue Scope
+
+Read all 4 issues completely before making any changes.
+
+Treat all issues as separate requirements, but first determine whether they are related or independent.
+
+If all 4 issues can safely be implemented in the same branch and PR without combining unrelated work, implement them together.
+
+If the issues have dependencies on each other, understand and implement them in the correct order.
+
+Do not assume that because the issues are from the same repository that they must be combined beyond what their requirements actually require.
+
+Do not modify any of the issues.
+
+Do not implement unrelated improvements.
+
+The final PR should clearly identify all 4 issues and explain how the implementation addresses each one.
+
+## GitHub Account and Fork Setup
+
+Before performing any GitHub operation:
+
+1. Switch the GitHub CLI to the Donaldhemen account using gh auth switch.
+2. Verify the active account with gh auth status.
+3. Ensure every gh command is executed while authenticated as Donaldhemen.
+4. Check whether Donaldhemen already has a fork of the upstream repository.
+5. If the fork does not exist, create it under Donaldhemen before continuing.
+6. Configure the repository remotes correctly so:
+
+   * upstream points to the original repository.
+   * origin points to the Donaldhemen fork.
+7. Do not push directly to the upstream repository.
+
+## Git Identity
+
+Before creating, amending, or rebasing any commits, configure Git so both the author and committer identity are Donaldhemen.
+
+Verify the configured Git identity before making any commits.
+
+Do not create commits under another GitHub account or identity.
+
+## Base Branch and Existing Changes
+
+Before starting implementation:
+
+1. Fetch the latest upstream base branch.
+2. Confirm which branch is the repository's default/base branch.
+3. Make sure the working branch is based on the latest upstream base branch.
+4. Check the working tree for existing user changes before modifying anything.
+5. Do not overwrite, discard, reset, stash, or modify unrelated pre-existing user changes.
+6. Keep all implementation changes isolated to the new working branch.
+
+Before opening the PR, ensure the branch can be cleanly compared against the current upstream base branch and that there is no merge conflict.
+
+If the branch is behind upstream, rebase or otherwise update it as appropriate before opening the PR.
+
+Do not force-push unless absolutely necessary and safe.
+
+## Understand All Issues First
+
+Read the complete text of all 4 issues before making changes.
+
+For each issue, inspect:
+
+* Description
+* Acceptance criteria
+* Existing implementation
+* Relevant files
+* Related components
+* Functions
+* APIs
+* Services
+* Tests
+* Configuration
+* Existing architectural conventions
+* Any dependencies or constraints
+
+Determine:
+
+* What issue #574 requires.
+* What issue #579 requires.
+* What issue #586 requires.
+* What issue #592 requires.
+* Whether the issues overlap.
+* Whether one depends on another.
+* Which files/components are affected by each.
+* Whether implementing them together introduces unnecessary coupling.
+
+Do not make assumptions about the implementation. Use the existing codebase and issue requirements to determine the appropriate solution.
+
+## Implementation Requirements
+
+While working on all 4 issues:
+
+* Follow the existing project architecture and coding conventions.
+* Keep the changes focused strictly on the 4 issues.
+* Do not introduce unnecessary dependencies.
+* Do not duplicate existing functionality.
+* Avoid unnecessary any usage.
+* Remove unused imports, variables, and dead code created by the changes.
+* Preserve existing functionality unrelated to the issues.
+* Handle relevant loading, empty, error, and fallback states where applicable.
+* Keep the implementation readable and maintainable.
+* Add or update tests where appropriate.
+* Do not introduce debug statements, temporary code, or commented-out experiments.
+* Do not expose secrets, credentials, tokens, or environment variables.
+* Do not make unrelated refactors or formatting changes.
+
+If the issues affect different areas of the codebase, keep their implementations logically separated even though they are being delivered in one PR.
+
+## Local Verification
+
+The goal of this run is to *implement the work and open a clean PR*, not to wait for the full CI pipeline.
+
+Inspect the repository's package scripts and CI configuration to understand the available checks.
+
+Run only the practical local verification needed to catch obvious implementation problems before opening the PR.
+
+Prioritize checks such as:
+
+* Relevant unit tests for the changed code
+* Relevant integration tests
+* Type checks
+* Relevant lint checks
+* Formatting checks
+* Build checks when reasonably quick
+* Repository-specific validation that is necessary to confirm the implementation is structurally valid
+
+Do not wait for the complete remote CI pipeline to finish.
+
+Do not repeatedly rerun slow CI-equivalent checks simply to make the PR green before opening it.
+
+If a local check fails because of the implementation, fix the implementation when reasonably clear.
+
+If a check is unrelated, environment-specific, pre-existing, or would require substantial additional work outside the issue scope, document it and continue toward opening the PR.
+
+Do not claim any check passed unless it was actually run and passed.
+
+Do not claim CI passed unless GitHub CI has actually completed successfully.
+
+The PR may be opened while CI is still pending or failing.
+
+## Acceptance Criteria
+
+Before opening the PR, verify the implementation against every acceptance criterion from all 4 issues.
+
+Do this individually:
+
+### Issue #574
+
+Verify every acceptance criterion from issue 1.
+
+### Issue #579
+
+Verify every acceptance criterion from issue 2.
+
+### Issue #586
+
+Verify every acceptance criterion from issue 3.
+
+### Issue #592
+
+Verify every acceptance criterion from issue 4.
+
+Do not mark an acceptance criterion as verified unless the implementation provides sufficient evidence for it.
+
+## Code Quality Review
+
+Before committing:
+
+1. Review the complete Git diff.
+2. Confirm every changed line is related to issue #574, #579, #586, or #592.
+3. Check for unused imports and variables.
+4. Check for unnecessary type assertions.
+5. Check for unnecessary any usage.
+6. Check error handling.
+7. Check loading, empty, and fallback states where applicable.
+8. Check for console/debug statements.
+9. Check for hardcoded values that should not be hardcoded.
+10. Check formatting and project conventions.
+11. Check for accidental file changes.
+12. Check that no secrets or credentials are included.
+13. Review the final diff against the upstream base branch.
+14. Confirm that no unrelated work was accidentally included.
+
+The final diff must contain only changes necessary to address the 4 provided issues.
+
+## Commit
+
+Create a clear conventional commit message describing the actual implementation.
+
+The commit message should accurately represent the work performed for all 4 issues without claiming work that was not performed.
+
+Do not include unrelated changes in the commit.
+
+If commits need to be amended or rebased, verify that the Git author and committer are still configured as Donaldhemen before doing so.
+
+## Push
+
+Push the completed branch to the Donaldhemen fork.
+
+Never push the working branch directly to the upstream repository.
+
+Before pushing, verify:
+
+* Current branch
+* origin
+* upstream
+* GitHub CLI account
+* Git author
+* Git committer
+* Current upstream base branch
+* Branch is based on the current upstream base
+* No unrelated changes are included
+
+## Pull Request
+
+Open *one PR* from the Donaldhemen fork against the upstream repository, covering all 4 issues.
+
+Use PR #659 as the basis for the PR structure, formatting, and level of detail.
+
+Maintain the same general structure where applicable:
+
+### Overview
+
+Briefly explain the problems addressed by the 4 issues and summarize the combined solution.
+
+### Related Issues
+
+Reference all 4 provided issues separately.
+
+Make sure all 4 issues are properly linked from the PR.
+
+Use the actual issue numbers obtained from GitHub.
+
+If the implementation fully satisfies an issue and the platform supports automatic issue closing, use the appropriate closing syntax.
+
+Do not invent issue numbers.
+
+### Changes
+
+Clearly describe the actual changes made.
+
+Separate the explanation by issue where useful:
+
+#### Issue #574
+
+Describe the implementation and affected areas.
+
+#### Issue #579
+
+Describe the implementation and affected areas.
+
+#### Issue #586
+
+Describe the implementation and affected areas.
+
+#### Issue #592
+
+Describe the implementation and affected areas.
+
+If there is shared implementation between issues, explain that clearly.
+
+### Verification Results
+
+List only checks that were actually executed.
+
+For example:
+
+* Type check — passed
+* Lint — passed
+* Tests — passed
+* Build — passed
+* Formatting — passed
+
+Do not state that CI passed unless the remote CI has actually completed successfully.
+
+If CI is still pending when the PR is opened, state:
+
+* CI — pending
+
+If CI has failed, state:
+
+* CI — failed
+
+Do not spend additional time waiting for CI before opening the PR.
+
+Include the exact local verification commands and actual results where useful.
+
+### Acceptance Criteria
+
+Create separate checklists for all 4 issues.
+
+#### Issue #574
+
+* [x] Actual acceptance criterion
+* [x] Actual acceptance criterion
+
+#### Issue #579
+
+* [x] Actual acceptance criterion
+* [x] Actual acceptance criterion
+
+#### Issue #586
+
+* [x] Actual acceptance criterion
+* [x] Actual acceptance criterion
+
+#### Issue #592
+
+* [x] Actual acceptance criterion
+* [x] Actual acceptance criterion
+
+Only mark criteria as verified when supported by the implementation and verification performed.
+
+## PR Quality
+
+The final PR must:
+
+* Have a clear, descriptive title covering the 4 issues.
+* Reference all 4 issues.
+* Follow the structure and formatting of PR #659.
+* Clearly explain the problems and solutions.
+* Describe the important code changes.
+* Include actual verification results.
+* Include acceptance criteria for all 4 issues.
+* Contain no unrelated changes.
+* Have clean commits.
+* Be based cleanly on the upstream base branch.
+* Have no merge conflicts.
+* Be easy for a maintainer to review.
+
+*Do not make passing remote CI a prerequisite for opening the PR.*
+
+The objective of this run is:
+
+1. Complete the implementation.
+2. Perform reasonable local verification.
+3. Review the final diff.
+4. Ensure the branch is based correctly on upstream and has no merge conflicts.
+5. Push the branch to the Donaldhemen fork.
+6. Open the PR.
+7. Verify that the PR was created correctly.
+8. Stop.
+
+CI can be monitored and fixed afterward.
+
+## Final GitHub Review
+
+After opening the PR, inspect it on GitHub.
+
+Verify:
+
+* The source repository is the Donaldhemen fork.
+* The base repository is the correct upstream repository.
+* The correct base branch is selected.
+* The PR title is accurate.
+* The PR description is complete and properly formatted.
+* All 4 issues are correctly referenced.
+* The source branch contains the intended commits.
+* The branch has no merge conflict with the base branch.
+* The final diff contains only the intended changes.
+* No unrelated files were changed.
+* The commit author is Donaldhemen.
+* The commit committer is Donaldhemen.
+* The PR does not contain accidental secrets or credentials.
+* The current CI state is accurately reported as pending, passed, or failed.
+
+*Do not wait for CI to complete before finishing this task.*
+
+Do not make additional implementation changes solely to make CI pass unless they are clearly required to correct the work covered by the 4 issues.
+
+Then report the final state, including:
+
+1. All 4 issue numbers and titles.
+2. The branch name.
+3. Commit SHA(s).
+4. PR number and URL.
+5. Source fork.
+6. Upstream base repository and branch.
+7. Local verification commands and actual results.
+8. Current CI status at the time of review.
+9. Confirmation that all 4 issues' acceptance criteria were addressed.
+10. Confirmation that the final diff was reviewed.
+11. Confirmation that the PR has no merge conflict.
+
+Do not wait for CI after this final review.
